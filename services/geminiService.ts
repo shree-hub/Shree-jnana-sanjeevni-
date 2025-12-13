@@ -1,4 +1,3 @@
-
 import { GoogleGenAI, Chat, GenerateContentResponse } from "@google/genai";
 import type { ChatMessage } from '../types';
 
@@ -10,19 +9,17 @@ if (!API_KEY) {
 
 const ai = new GoogleGenAI({ apiKey: API_KEY });
 
-let chat: Chat | null = null;
-
 function getChatInstance(history: ChatMessage[]): Chat {
-    if (!chat) {
-        chat = ai.chats.create({
-            model: 'gemini-2.5-flash',
-            history: history,
-            config: {
-                systemInstruction: 'You are EduSpark, a friendly and knowledgeable AI assistant for students. Your goal is to explain complex topics in a clear, concise, and engaging way. Use analogies and real-world examples where possible. Keep your tone encouraging and supportive.',
-            },
-        });
-    }
-    return chat;
+    // FIX: Removed singleton chat instance logic.
+    // A new chat instance is created for each call with the latest history
+    // to prevent issues with stale conversation context.
+    return ai.chats.create({
+        model: 'gemini-2.5-flash',
+        history: history,
+        config: {
+            systemInstruction: 'You are EduSpark, a friendly and knowledgeable AI assistant for students. Your goal is to explain complex topics in a clear, concise, and engaging way. Use analogies and real-world examples where possible. Keep your tone encouraging and supportive.',
+        },
+    });
 }
 
 export async function* streamChat(message: string, history: ChatMessage[]): AsyncGenerator<GenerateContentResponse> {

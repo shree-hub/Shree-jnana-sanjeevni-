@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import type { ChatMessage } from '../types';
 import Spinner from '../components/Spinner';
@@ -28,6 +27,8 @@ const AIAssistant: React.FC = () => {
     setIsLoading(true);
 
     try {
+      // The `history` variable here does not include `newUserMessage` yet, which is correct.
+      // The Gemini API needs the history *before* the current message.
       const stream = streamChat(userInput, history);
       let firstChunk = true;
 
@@ -38,12 +39,17 @@ const AIAssistant: React.FC = () => {
             firstChunk = false;
         } else {
             setHistory(prev => {
-                const newHistory = [...prev];
-                const lastMessage = newHistory[newHistory.length - 1];
-                if (lastMessage.role === 'model') {
-                    lastMessage.parts[0].text += chunkText;
+                // Perform an immutable update.
+                // This is crucial for predictable state management in React.
+                if (prev.length > 0 && prev[prev.length - 1].role === 'model') {
+                    const lastMessage = prev[prev.length - 1];
+                    const updatedMessage = {
+                        ...lastMessage,
+                        parts: [{ text: lastMessage.parts[0].text + chunkText }]
+                    };
+                    return [...prev.slice(0, -1), updatedMessage];
                 }
-                return newHistory;
+                return prev;
             });
         }
       }

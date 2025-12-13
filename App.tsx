@@ -7,9 +7,20 @@ import Dashboard from './pages/Dashboard';
 import MockTest from './pages/MockTest';
 import Notes from './pages/Notes';
 import AIAssistant from './pages/AIAssistant';
+import LoginPage from './pages/LoginPage';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<Page>('dashboard');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+    setCurrentPage('dashboard');
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+  };
 
   const renderPage = () => {
     switch (currentPage) {
@@ -26,11 +37,15 @@ const App: React.FC = () => {
     }
   };
 
+  if (!isAuthenticated) {
+    return <LoginPage onLogin={handleLogin} />;
+  }
+
   return (
     <div className="flex h-screen bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
       <Sidebar currentPage={currentPage} setCurrentPage={setCurrentPage} />
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Header currentPage={currentPage} />
+        <Header currentPage={currentPage} onLogout={handleLogout} />
         <main className="flex-1 overflow-x-hidden overflow-y-auto bg-slate-100 dark:bg-slate-900 p-6 lg:p-8">
           {renderPage()}
         </main>

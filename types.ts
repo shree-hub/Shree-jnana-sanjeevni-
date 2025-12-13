@@ -1,10 +1,12 @@
+// FIX: Import ReactElement to resolve "Cannot find namespace 'JSX'" error.
+import type { ReactElement } from 'react';
 
 export type Page = 'dashboard' | 'tests' | 'notes' | 'ai';
 
 export interface NavItem {
   id: Page;
   label: string;
-  icon: JSX.Element;
+  icon: ReactElement;
 }
 
 export interface Question {
